@@ -10,10 +10,13 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 
 #[Layout('layouts.usermaster')]
 class Appointment extends Component
 {
+    use WithFileUploads;
+    
     public $currentStep = 1;
 
     public $selectedPet = null;
@@ -23,6 +26,8 @@ class Appointment extends Component
     public $selectedDate = null;
 
     public $selectedTime = null;
+
+    public $paymentScreenshot;
 
     public $referenceNumber = '';
 
@@ -120,6 +125,12 @@ class Appointment extends Component
         return ['closed_dates' => [], 'blocked_timeslots' => []];
     }
 
+    public function removeScreenshot()
+    {
+        $this->reset('paymentScreenshot');
+        $this->resetErrorBag('paymentScreenshot');
+    }
+
     public function nextStep()
     {
         // Step 1: Did they pick pet?
@@ -155,13 +166,18 @@ class Appointment extends Component
 
     // --- FINAL SUBMISSION ---
 
+    // --- FINAL SUBMISSION ---
+
     public function confirmAppointment()
     {
         $this->validate([
-            'referenceNumber' => 'required|string|max:255',
+            'paymentScreenshot' => 'required|image|mimes:jpg,jpeg,png,webp|max:5120',
             'notes' => 'nullable|string|max:1000',
         ], [
-            'referenceNumber.required' => 'Please provide the payment reference number to proceed.',
+            'paymentScreenshot.required' => 'Please upload a screenshot of your payment receipt to proceed.',
+            'paymentScreenshot.image' => 'The uploaded file must be a valid image.',
+            'paymentScreenshot.mimes' => 'Only JPG, JPEG, PNG, or WEBP screenshots are accepted.',
+            'paymentScreenshot.max' => 'The screenshot file size must not exceed 5MB.',
         ]);
 
         if (! $this->selectedPet || ! $this->selectedService || ! $this->selectedDate || ! $this->selectedTime) {
@@ -170,9 +186,12 @@ class Appointment extends Component
             return;
         }
 
-        $combinedNotes = 'Payment Ref: '.$this->referenceNumber;
+        // Store inside storage/app/public/payment_receipts
+        $receiptPath = $this->paymentScreenshot->store('payment_receipts', 'public');
+
+        $combinedNotes = 'Payment Receipt: ' . $receiptPath;
         if (! empty($this->notes)) {
-            $combinedNotes .= ' | Extra Notes: '.$this->notes;
+            $combinedNotes .= ' | Extra Notes: ' . $this->notes;
         }
 
         AppointmentModel::create([

@@ -138,21 +138,76 @@
                     </div>
                 </div>
 
-                <!-- INSTAPAY QR & REF NUMBE TEXTBOX -->
+                <!-- INSTAPAY QR & PAYMENT SCREENSHOT UPLOAD -->
                 <div class="w-full md:w-1/2 bg-white border border-gray-200 rounded-xl p-4 md:p-6 shadow-sm flex flex-col items-center">
                     <h4 class="font-bold text-gray-800 mb-2">Scan to Pay via Instapay</h4>
-                    <p class="text-xs text-gray-500 text-center mb-4">Please scan the QR code below to process your payment.</p>
+                    <p class="text-xs text-gray-500 text-center mb-4">Please scan the QR code below and attach a screenshot of your payment receipt.</p>
                     
                     <div class="w-40 h-40 border-2 border-dashed border-gray-300 rounded-lg p-2 mb-6 flex items-center justify-center bg-gray-50">
                         <img src="{{ asset('images/DogCat.png') }}" alt="QR Code" class="max-w-full max-h-full object-contain">
                     </div>
 
                     <div class="w-full flex flex-col gap-4">
-                        <!-- Reference Number -->
+                        <!-- Payment Receipt Screenshot -->
                         <div>
-                            <label class="block text-sm font-bold text-primary mb-1">Payment Reference Number <span class="text-red-500">*</span></label>
-                            <input type="text" wire:model="referenceNumber" class="w-full border border-gray-300 rounded-lg p-2.5 focus:border-primary focus:outline-none shadow-sm" placeholder="e.g. 10023948291" required>
-                            @error('referenceNumber') <span class="text-red-500 text-xs mt-1 block">{{ $message }}</span> @enderror
+                            <label class="block text-sm font-bold text-primary mb-1">
+                                Payment Receipt Screenshot <span class="text-red-500">*</span>
+                            </label>
+
+                            @php
+                                $previewUrl = null;
+                                if ($paymentScreenshot) {
+                                    try {
+                                        $previewUrl = $paymentScreenshot->temporaryUrl();
+                                    } catch (\Exception $e) {
+                                        $previewUrl = null;
+                                    }
+                                }
+                            @endphp
+
+                            @if($previewUrl)
+                                <!-- Image Preview State -->
+                                <div class="relative border-2 border-primary rounded-xl p-3 bg-blue-50 flex flex-col items-center gap-3">
+                                    <img src="{{ $previewUrl }}" alt="Payment Receipt Preview" class="max-h-48 w-auto rounded-lg object-contain shadow-sm border border-gray-200 bg-white">
+                                    
+                                    <div class="flex items-center gap-3">
+                                        <label for="paymentScreenshotInput" class="cursor-pointer text-xs font-bold text-blue hover:underline">
+                                            Change Image
+                                        </label>
+                                        <span class="text-gray-300">|</span>
+                                        <button type="button" wire:click="removeScreenshot" class="text-xs font-bold text-red-600 hover:underline">
+                                            Remove
+                                        </button>
+                                    </div>
+                                </div>
+                            @else
+                                <!-- Upload Dropzone State -->
+                                <label for="paymentScreenshotInput" class="cursor-pointer w-full border-2 border-dashed border-gray-300 hover:border-primary hover:bg-blue-50/50 rounded-xl p-5 flex flex-col items-center justify-center text-center transition">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-primary mb-2">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                        <polyline points="17 8 12 3 7 8"/>
+                                        <line x1="12" x2="12" y1="3" y2="15"/>
+                                    </svg>
+                                    <span class="text-sm font-bold text-gray-700">Click to attach receipt screenshot</span>
+                                    <span class="text-xs text-gray-400 mt-1">JPG, PNG, or WEBP (Max 5MB)</span>
+                                </label>
+                            @endif
+
+                            <!-- Hidden File Input -->
+                            <input id="paymentScreenshotInput" type="file" wire:model="paymentScreenshot" accept="image/png,image/jpeg,image/jpg,image/webp" class="hidden">
+
+                            <!-- Livewire Upload Progress Indicator -->
+                            <div wire:loading wire:target="paymentScreenshot" class="mt-2 text-xs font-bold text-blue flex items-center gap-2">
+                                <svg class="animate-spin h-4 w-4 text-blue" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                                </svg>
+                                Uploading screenshot...
+                            </div>
+
+                            @error('paymentScreenshot') 
+                                <span class="text-red-500 text-xs mt-1 block font-medium">{{ $message }}</span> 
+                            @enderror
                         </div>
 
                         <!-- Extra Notes -->
@@ -185,9 +240,13 @@
             </button>
         @else
             <!-- Final Submit Button -->
-            <button wire:click="confirmAppointment" class="px-8 py-2 bg-green-600 text-surface font-bold rounded-lg shadow-md hover:bg-green-700 transition flex items-center gap-2">
+            <button wire:click="confirmAppointment" 
+                    wire:loading.attr="disabled" 
+                    wire:target="paymentScreenshot, confirmAppointment"
+                    class="px-8 py-2 bg-green-600 text-surface font-bold rounded-lg shadow-md hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition flex items-center gap-2">
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                Confirm Booking
+                <span wire:loading.remove wire:target="confirmAppointment">Confirm Booking</span>
+                <span wire:loading wire:target="confirmAppointment">Submitting...</span>
             </button>
         @endif
     </div>
