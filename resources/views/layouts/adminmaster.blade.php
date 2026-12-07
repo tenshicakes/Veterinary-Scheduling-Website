@@ -80,7 +80,7 @@
 
         <!-- Logout Button -->
         <div class="p-6 border-t border-gray-100">
-            <!-- use  @csrf for security -->
+            
             <form method="POST" action="{{ route('logout') }}" class="w-full">
                 @csrf
                 <button type="submit" class="flex items-center justify-center gap-2 w-full bg-red-50 text-red font-bold py-3 rounded-lg hover:bg-red hover:text-white transition">

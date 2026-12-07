@@ -47,7 +47,7 @@ class LandingPage extends Component
         $this->resetErrorBag();
     }
 
-    // The method for the eye icon button
+    
     public function togglePassword()
     {
         $this->showPassword = ! $this->showPassword;
@@ -169,7 +169,7 @@ class LandingPage extends Component
             $this->forgotCooldown = RateLimiter::availableIn($forgotKey);
         }
 
-        // Only send if the account exists and is active, without disclosing status on screen
+        
         $user = User::where('email', $this->email)->where('is_active', 1)->first();
         if ($user) {
             Password::broker()->sendResetLink(['email' => $this->email]);

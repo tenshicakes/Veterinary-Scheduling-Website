@@ -37,7 +37,7 @@ class ResetPassword extends Component
 
         $user = User::where('email', $this->email)->where('is_active', 1)->first();
 
-        // Verifies both token authenticity and the 10-minute expiration window
+       
         if (! $user || ! Password::broker()->tokenExists($user, $this->token)) {
             session()->flash('reset_error', 'This password reset link is invalid, expired, or has already been used.');
 
@@ -69,7 +69,7 @@ class ResetPassword extends Component
             return redirect()->route('login');
         }
 
-        // Validates token & 10-minute expiry, updates password, and deletes token (single-use)
+        
         $status = Password::broker()->reset(
             [
                 'email' => $this->email,
@@ -84,7 +84,7 @@ class ResetPassword extends Component
 
                 $user->save();
 
-                // Log out any active sessions for this user across other browsers/devices
+               
                 if (Schema::hasTable('sessions')) {
                     DB::table('sessions')
                         ->where('user_id', $user->userID)
