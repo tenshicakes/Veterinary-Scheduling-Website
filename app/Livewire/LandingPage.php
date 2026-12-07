@@ -120,7 +120,7 @@ class LandingPage extends Component
             'fullname' => 'required|string|max:255',
             'email' => 'required|email|unique:users_table,email',
             'password' => 'required|min:8',
-            'phone_number' => 'required|string|max:20|regex:/^[0-9+\-\s()]+$/',
+            'phone_number' => ['required', 'string', 'regex:/^[0-9]{1,11}$/'],
             'address' => 'nullable|string|max:255',
             'profile_image' => 'nullable|string|max:255',
         ]);

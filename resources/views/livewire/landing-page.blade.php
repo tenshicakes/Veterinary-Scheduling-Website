@@ -160,7 +160,14 @@
                 <div>
                     <label class="block text-sm font-bold text-blue mb-2">Phone Number</label>
                     <div class="relative">
-                        <input type="text" wire:model="phone_number" class="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:border-primary shadow-[0_4px_10px_-2px_rgba(0,0,0,0.08)]" placeholder="09123456789" required>
+                        <input type="tel"
+                               inputmode="numeric"
+                               maxlength="11"
+                               wire:model="phone_number"
+                               x-on:input="$el.value = $el.value.replace(/\D/g, '').slice(0, 11); $wire.phone_number = $el.value"
+                               class="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:border-primary shadow-[0_4px_10px_-2px_rgba(0,0,0,0.08)]"
+                               placeholder="09123456789"
+                               required>
                     </div>
                     @error('phone_number') <span class="text-red-500 text-xs mt-1 block">{{ $message }}</span> @enderror
                 </div>
