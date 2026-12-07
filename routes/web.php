@@ -29,6 +29,7 @@ use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use App\Livewire\ResetPassword;
 
 Route::get('/', LandingPage::class)->name('login');
 
@@ -47,6 +48,9 @@ Route::post('/email/verification-notification', function (Request $request) {
 
     return back()->with('verification_sent', 'Verification link sent!');
 })->middleware(['auth', 'throttle:30,1'])->name('verification.send');
+
+Route::get('/', LandingPage::class)->name('login');
+Route::get('/reset-password/{token}', ResetPassword::class)->name('password.reset');
 
 // ALL AUTHENTICATED ROUTES
 Route::middleware(['auth', PreventBackHistory::class])->group(function () {
